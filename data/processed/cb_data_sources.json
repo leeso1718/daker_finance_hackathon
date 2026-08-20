@@ -1,0 +1,138 @@
+{
+  "dataset_id": "cb_data_sources",
+  "version": "1.0.0",
+  "status": "verified_2026-08-20",
+  "purpose": "R&R 4·5번 — 신정원(한국신용정보원) 및 데이터 마켓에서 실제로 확보 가능한 CB성 데이터의 실물 확인 결과. 'CB 데이터를 붙여야 한다'는 요구의 현실적 경로.",
+  "verification_note": "금융데이터거래소(findatamall.or.kr) 상품 페이지를 직접 조회해 확인. credb.kcredit.or.kr은 해외망에서 DNS 미해석 — 국내망에서 직접 접속 필요.",
+
+  "kcredit_credb": {
+    "provider": "한국신용정보원",
+    "service": "CreDB (금융 빅데이터 개방시스템)",
+    "portal": "https://credb.kcredit.or.kr",
+    "tiers": ["표본DB", "맞춤형DB", "모의DB"],
+    "found_on_marketplace": true,
+    "marketplace_seller_name": "신용정보원",
+    "products": [
+      {
+        "gdsSn": 1246,
+        "name": "[CreDB 모의DB] 개인신용표본DB(light)",
+        "price": "무료",
+        "access": "금융데이터거래소 로그인 후 구매신청 → 즉시 다운로드",
+        "url": "https://www.findatamall.or.kr/market/dataProdDetail?gdsSn=1246&gdsSeCd=GENERAL&gdsVer=3",
+        "subjects": 2000,
+        "period": "2016-12 ~ 2018-12 (25개월)",
+        "format": "7z / CSV",
+        "size": "384.4 KB",
+        "files": {
+          "ID.csv": "차주정보",
+          "LN.csv": "대출정보",
+          "DLQ.csv": "연체정보",
+          "CDOPN.csv": "카드개설정보"
+        },
+        "purpose": "데이터 명세 및 구조 확인 (미리보기 샘플)",
+        "caveat": "가상 차주 데이터. 실증연구·통계작성 목적으로는 부적절."
+      },
+      {
+        "gdsSn": [1247, 1248, 1249, 1250],
+        "name": "[CreDB 모의DB] 맞춤형DB(light)_1~4",
+        "price": "무료",
+        "access": "금융데이터거래소 로그인 후 구매신청 → 즉시 다운로드",
+        "url": "https://www.findatamall.or.kr/market/dataProdDetail?gdsSn=1247&menuNo=28",
+        "subjects": 5000,
+        "period": "2018-06 ~ 2020-06 (25개월)",
+        "coverage": "개인·기업·보험 신용정보",
+        "format": "7z / CSV",
+        "file_count": 20,
+        "files": {
+          "part_1": {
+            "A_ID.csv": "차주정보", "A_DESC.csv": "기업개요정보",
+            "A_DLQ.csv": "연체정보(신용도판단정보)", "A_PUB.csv": "연체정보(공공정보)",
+            "C_LN.csv": "기업대출정보"
+          },
+          "part_2": {
+            "C_SCR_TCH.csv": "기술신용평가정보", "C_LN_TCH.csv": "기술신용대출정보",
+            "CT_RLPS.csv": "보험계약관계자정보", "CT_CONT.csv": "보험계약정보",
+            "CT_MGG.csv": "보험담보정보"
+          },
+          "part_3": {
+            "PT_ACCD.csv": "청구사고정보", "PT_CONT.csv": "청구계약정보",
+            "PT_PMNT.csv": "청구지급사유정보", "PT_PMNTDTL.csv": "청구지급상세사유정보",
+            "PT_VCTM.csv": "청구피해자물정보"
+          },
+          "part_4": {
+            "P_LN.csv": "개인대출정보(금융권)", "P_SP.csv": "개인대출정보(대부업권)",
+            "P_CD_OPN.csv": "신용카드개설정보", "P_CD_USG.csv": "신용카드이용정보",
+            "P_GRNT.csv": "채무보증정보"
+          }
+        },
+        "relevance": "최우선. 개인(P_*)과 기업(C_*, A_DESC)이 같은 차주 ID로 연결되는 구조 — 개인사업자 신용평가의 데이터 모델이 그대로 드러난다. P_CD_USG(신용카드이용정보)는 시나리오의 '카드 사용 변동' 판정이 실제로 어떤 필드 위에서 이뤄지는지 보여준다."
+      },
+      {
+        "name": "모의DB (full)",
+        "price": "무상",
+        "access": "credb.kcredit.or.kr 이용신청 (문의: credb_edu@kcredit.or.kr)",
+        "subjects": 50000,
+        "period": "2018-06 ~ 2020-06",
+        "purpose": "빅데이터 분석 교육·실습"
+      },
+      {
+        "name": "표본DB (실데이터)",
+        "price": "심사 후 결정",
+        "access": "credb.kcredit.or.kr 온라인 신청 → 심사 → 원격분석시스템",
+        "subjects": "개인신용정보 표본DB 200만명 / 기업신용정보 표본DB 약 110만 사업자",
+        "caveat": "분석 결과만 반출 가능, 원자료 반출 불가. 해커톤 기간 내 확보 불가."
+      }
+    ],
+    "conclusion": "모의DB(light)는 무료·즉시. 실데이터는 아니지만 CreDB의 실제 레이아웃을 그대로 따르므로, CB 연동 계층을 심사 대기 없이 설계·구현할 수 있다. 레이아웃 문서는 CreDB 홈페이지 > 고객지원 > 자료실 > 이용자 매뉴얼."
+  },
+
+  "findatamall": {
+    "provider": "금융보안원",
+    "portal": "https://www.findatamall.or.kr",
+    "total_products": 8818,
+    "list_endpoint": "https://www.findatamall.or.kr/market/dataProdList?menuNo=28&srchType=all&srchWord={키워드}",
+    "sellers_of_interest": ["신용정보원", "NICE평가정보", "코리아크레딧뷰로", "한국신용데이터", "나이스지니데이타", "신한카드", "비씨카드", "KB국민카드"],
+    "search_results": {
+      "소상공인": {
+        "count": 15,
+        "notable": [
+          {"gdsSn": 731, "name": "은행 여신 기반 전국 소상공인 업종별 대출 현황 통계",
+           "price": "협의 5,000,000 ~ 10,000,000원",
+           "detail": "지역별·업종별 소상공인 1점포당 대출 통계 금액. 기준 2021.01. 월별 업데이트.",
+           "related_gdsSn": [895, 1121, 1242, 1362, 1442],
+           "relevance": "업종별 대출 규모 벤치마크. 다만 유료이며 기준연도가 2021년."},
+          {"gdsSn": 420, "name": "제로페이 이용 통계", "price": "협의"}
+        ]
+      },
+      "개인사업자": {
+        "count": 8,
+        "notable": [
+          {"gdsSn": 4490, "name": "휴폐업 개인사업자 폐업전후 금융자산 변동 비교",
+           "price": "협의 5,000,000 ~ 10,000,000원",
+           "detail": "폐업일 기준 자산변동 비교. 업종·지역별 트렌드, 주폐업 업종, 대출 실행 의존도 분석 가능.",
+           "relevance": "폐업 리스크 모델링의 레퍼런스. 우리 서비스의 '조기 경보' 확장 시 참고."},
+          {"gdsSn": 4488, "name": "행정구역별 개인사업자 상권 분포 현황 및 매출정보 분석",
+           "price": "협의 5,000,000 ~ 10,000,000원",
+           "detail": "지역별 개인사업자 업종, 평균 존속기간과 업종의 관련성, 계좌이력 기반 매출 추정, 업력·대출이용 현황.",
+           "relevance": "업력-존속기간 벤치마크. 시나리오의 '업력 3년 2개월' 해석에 직접 대응."},
+          {"gdsSn": 14113, "name": "지역경제(개인사업자) 통계데이터"}
+        ]
+      },
+      "연금": {
+        "count": 2,
+        "notable": [
+          {"gdsSn": 4987, "name": "금융소비자리포트 - 퇴직연금"},
+          {"gdsSn": 399, "name": "기업 국민연금정보 및 연봉정보(추정)",
+           "relevance": "국민연금 납부 이력은 사업 실재성·고용 규모의 대리지표. 인건비 진술 검증에 쓸 수 있다."}
+        ]
+      }
+    },
+    "conclusion": "소상공인·개인사업자 데이터는 실재한다. 그러나 카드사·은행 공급 상품은 대부분 '협의 500만~1,000만원'이라 해커톤 예산으로는 불가. 무료로 즉시 쓸 수 있는 건 신용정보원 CreDB 모의DB 계열이다."
+  },
+
+  "action_items": [
+    {"priority": 1, "action": "findatamall.or.kr 회원가입 → CreDB 맞춤형DB(light)_1~4 + 개인신용표본DB(light) 구매신청(무료) 후 다운로드", "blocker": "회원가입 필요 (익명 다운로드 불가)", "eta": "30분"},
+    {"priority": 2, "action": "CreDB 이용자 매뉴얼(레이아웃) 확보 — credb.kcredit.or.kr > 고객지원 > 자료실", "blocker": "국내망에서 접속 필요", "eta": "10분"},
+    {"priority": 3, "action": "맞춤형DB light 스키마를 case.schema.json의 cb_snapshot 구조와 정합화", "blocker": "1·2번 선행", "eta": "반나절"}
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "benchmark_lookup.schema.json",
+  "title": "벤치마크 조회 결과",
+  "description": "목업의 '동종업종 대비 상위 N%' 표시가 소비하는 형태. percentile_lookup.Benchmark.describe() 반환값.",
+  "type": "object",
+  "required": ["cohort", "cohort_name", "n", "metric", "value", "percentile", "rank_from_best_pct", "display", "median", "distribution"],
+  "properties": {
+    "cohort": {"type": "string", "enum": ["CAFE_BAKERY", "COFFEE_SHOP", "BAKERY", "NON_ALCOHOLIC", "ALL_FOODSERVICE"]},
+    "cohort_name": {"type": "string"},
+    "n": {"type": "integer", "minimum": 30, "description": "표본 30 미만은 조회 불가"},
+    "metric": {"type": "string"},
+    "label": {"type": "string"},
+    "value": {"type": "number"},
+    "percentile": {"type": "number", "minimum": 1, "maximum": 99,
+      "description": "값의 분포상 위치. 지표 방향과 무관한 raw 백분위."},
+    "better_than_pct": {"type": "number", "description": "이 사업자보다 못한 동종업종 비율"},
+    "rank_from_best_pct": {"type": "number",
+      "description": "'상위 N%'의 N. 1등이 1. 지표가 클수록 좋으면 100-percentile, 작을수록 좋으면 percentile."},
+    "display": {"type": "string", "examples": ["동종업종 상위 34%"]},
+    "median": {"type": "number"},
+    "vs_median": {"type": "number"},
+    "distribution": {
+      "type": "object",
+      "required": ["p10", "p25", "p50", "p75", "p90"],
+      "properties": {
+        "p10": {"type": "number"}, "p25": {"type": "number"}, "p50": {"type": "number"},
+        "p75": {"type": "number"}, "p90": {"type": "number"}
+      }
+    }
+  }
+}

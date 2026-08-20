@@ -1,0 +1,182 @@
+{
+  "dataset_id": "cb_schema",
+  "version": "1.0.0",
+  "status": "ready",
+  "purpose": "CB 연동 계층의 데이터 모델. 신용정보원 실제 스키마에 목업의 CB 패널을 정합시킨다. 모의DB 파일 없이도 이 명세만으로 설계·구현이 가능하다.",
+  "source": {
+    "publisher": "한국신용정보원 금융AI데이터센터",
+    "document": "AI학습장 DB 이용자 매뉴얼",
+    "version": "2024.1",
+    "pages": 67,
+    "local_copy": "data/raw/신용정보원_AI학습장_DB이용자매뉴얼_2024.pdf",
+    "note": "AI학습장(구 CreDB)의 맞춤형DB 명세. 모의DB(light)의 CSV 파일명과 테이블명이 대응한다 (CDB_A_ID ↔ A_ID.csv)."
+  },
+  "scale": {"tables": 26, "columns": "200+", "sampling": "최대 20% (최대 100만명 이내)"},
+  "global_rules": [
+    "모든 금액 컬럼은 천원 단위",
+    "식별키(주민번호·법인번호·사업자번호)와 기관코드·증권번호는 HASH 후 SERIAL화",
+    "테이블별 명시적 primary key 없음 — 결합 시 의도치 않은 N:M 주의",
+    "금액 컬럼은 앞 2자리 반올림 + 상단 CAP 적용 등 가명처리됨"
+  ],
+  "join_keys": {
+    "primary": {"key": "JOIN_SN + JOIN_SN_TYP", "label": "차주일련번호 + 차주구분코드",
+                "note": "대부분의 테이블은 이걸로 결합. JOIN_SN_TYP — 1: 개인(개인사업자), 3: 법인사업자"},
+    "exceptions": [
+      {"tables": ["보험계약정보", "보험담보정보"], "key": "POL_NO (증권번호)"},
+      {"tables": ["청구계약정보", "청구지급사유정보", "청구피해자물정보"], "key": "사고일련번호 + 청구일련번호"},
+      {"tables": ["기술신용평가정보", "기술신용대출정보"], "key": "BIZ_SN (사업자일련번호, 기업개요정보 내)"}
+    ],
+    "institution": {"key": "COM_SN", "label": "기관일련번호",
+                    "note": "차주별로 unique 생성. 같은 A은행이라도 차주마다 다른 값. 단 한 차주 안에서는 모든 테이블에서 동일하므로 기관 단위 집계 가능."}
+  },
+  "table_structures": {
+    "고정형": {"desc": "분석시점과 무관하게 성격이 변하지 않는 정보. 기준월·날짜 컬럼 없음",
+              "examples": ["CDB_A_ID", "CDB_A_DESC"]},
+    "선분형": {"desc": "시작일·종료일이 있고 일정 기간 유지되는 이력. 기준월(YM) 말일 snapshot으로 제공",
+              "examples": ["CDB_P_LN", "CDB_C_LN", "CDB_A_DLQ", "CDB_P_CD_OPN", "CDB_P_CD_USG"]},
+    "점형": {"desc": "특정 일자에 일회성으로 발생하는 데이터",
+            "examples": ["CDB_C_SCR_TCH", "CDB_I_PT_ACCD"]}
+  },
+
+  "tables_of_interest": {
+    "CDB_A_ID": {
+      "label": "차주정보", "structure": "고정형", "mock_file": "A_ID.csv",
+      "desc": "개인 및 법인사업자에 대한 생년/성별/내국인여부",
+      "columns": {
+        "JOIN_SN": {"label": "차주일련번호", "type": "BIGINT"},
+        "JOIN_SN_TYP": {"label": "차주구분코드", "type": "NVARCHAR(1)", "values": {"1": "개인", "3": "법인사업자"}},
+        "BTH_YR": {"label": "생년", "type": "NVARCHAR(4)", "note": "개인은 YYYY(1935 이하는 1935, 2010 이상은 2010), 법인은 0000"},
+        "GENDER": {"label": "성별", "type": "NVARCHAR(1)", "values": {"1": "남성", "2": "여성", "0": "법인사업자"}},
+        "IS_KRN": {"label": "내국인여부", "type": "NVARCHAR(1)", "values": {"1": "내국인", "2": "외국인", "0": "법인사업자"}}
+      },
+      "caveats": ["생월·일 미제공 → 만 나이 계산 불가", "사업자번호는 CDB_A_DESC와 연계해야 확인 가능"]
+    },
+    "CDB_A_DESC": {
+      "label": "기업개요정보", "structure": "고정형", "mock_file": "A_DESC.csv",
+      "desc": "개인사업자 및 법인사업자에 대한 업종 및 업장지역",
+      "relevance": "★ 최우선. 업종 코호트 정의가 여기서 나온다.",
+      "columns": {
+        "JOIN_SN": {"label": "차주일련번호", "type": "BIGINT"},
+        "JOIN_SN_TYP": {"label": "차주구분코드", "type": "NVARCHAR(1)", "values": {"1": "개인(개인사업자)", "3": "법인사업자"}},
+        "BIZ_SN": {"label": "사업자일련번호", "type": "BIGINT", "note": "사업자번호에 해당"},
+        "BIZ_TYP_CD": {"label": "업종코드", "type": "NVARCHAR(4)", "note": "한국표준산업분류코드 앞 4자리. 0000은 정보없음"},
+        "BIZ_GIS_CD": {"label": "업장지역코드", "type": "NVARCHAR(2)", "note": "16개 시도코드, 99는 정보없음"}
+      },
+      "caveats": [
+        "한 차주에 복수 BIZ_SN 존재 가능",
+        "업종·업장지역은 가장 최근 등록정보 기준",
+        "★ 업종코드가 4자리라 세세분류 구분 불가 — 아래 industry_mapping 참조"
+      ]
+    },
+    "CDB_A_DLQ": {
+      "label": "연체정보(신용도판단정보)", "structure": "선분형", "mock_file": "A_DLQ.csv",
+      "desc": "금융회사·대부회사가 등록한 연체 정보",
+      "relevance": "위험등급·예상 연체가능성의 실제 입력값",
+      "columns": {
+        "YM": {"label": "기준년월"}, "JOIN_SN": {"label": "차주일련번호"},
+        "JOIN_SN_TYP": {"label": "차주구분코드"}, "BIZ_SN": {"label": "사업자일련번호"},
+        "SCTR_CD": {"label": "업권코드", "codebook": "#31"}, "COM_SN": {"label": "기관일련번호"},
+        "DLQ_CD_1": {"label": "연체사유코드1", "codebook": "#6"}, "DLQ_CD_2": {"label": "연체사유코드2"},
+        "DLQ_RGST_DT": {"label": "연체등록월"}, "DLQ_RGST_AMT": {"label": "연체등록금액", "unit": "천원"},
+        "DLQ_AMT": {"label": "연체금액", "unit": "천원"},
+        "RLS_RSN_CD": {"label": "연체해제사유코드", "codebook": "#29"}, "RLS_DT": {"label": "연체해제월"}
+      }
+    },
+    "CDB_P_LN": {
+      "label": "개인대출정보(금융권)", "structure": "선분형", "mock_file": "P_LN.csv",
+      "desc": "개인에 대한 금융업권 등록 대출정보",
+      "relevance": "★ 심사의견 '신용거래 기간 짧고'의 근거. LN_DT(대출월) 분포가 신용거래 이력 길이다.",
+      "columns": {
+        "YM": {"label": "기준년월"}, "JOIN_SN": {"label": "차주일련번호"},
+        "JOIN_SN_TYP": {"label": "차주구분코드"}, "SCTR_CD": {"label": "업권코드", "codebook": "#31"},
+        "COM_SN": {"label": "기관일련번호"},
+        "LN_CD_1": {"label": "대출상품코드1", "codebook": "#12"},
+        "LN_CD_2": {"label": "대출상품코드2", "codebook": "#13"},
+        "LN_GRP_CD": {"label": "서민금융코드", "codebook": "#14"},
+        "LN_DT": {"label": "대출월"}, "LN_AMT": {"label": "대출금액", "unit": "천원"},
+        "RATE_YN": {"label": "금리등록여부"}, "RPY_CD": {"label": "상환방식", "codebook": "#30"},
+        "EXP_DT": {"label": "만기월"}, "RATE": {"label": "대출금리"},
+        "RPY_AMT": {"label": "연간원리금상환금액", "unit": "천원",
+                    "relevance": "★ 상환여력 계산의 분자. 시나리오에서 '계산 불가'였던 값이 여기 있다."}
+      }
+    },
+    "CDB_C_LN": {
+      "label": "기업대출정보", "structure": "선분형", "mock_file": "C_LN.csv",
+      "desc": "개인사업자 및 법인사업자에 대한 기업대출 정보",
+      "validity": "~2022.12월 (이후 CDB_C_QD 신용공여정보(차세대)로 대체)",
+      "relevance": "개인사업자의 사업자 여신. 개인대출(P_LN)과 분리해서 봐야 한다.",
+      "columns": {
+        "YM": {"label": "기준년월"}, "JOIN_SN": {"label": "차주일련번호"},
+        "JOIN_SN_TYP": {"label": "차주구분코드"}, "SCTR_CD": {"label": "업권코드", "codebook": "#31"},
+        "COM_SN": {"label": "기관일련번호"},
+        "BRWR_LN_CD": {"label": "여신유형코드", "values": {"1": "일반업체여신", "5": "해외현지법인", "7": "계열", "9": "공동사업자계"}},
+        "RPT_CD": {"label": "보고서코드", "values": {"31": "기신용신용공여", "32": "한도거래상황"}},
+        "LN_ACCT_CD": {"label": "대출과목코드", "codebook": "#11"},
+        "LN_AMT": {"label": "금액", "unit": "천원"}
+      }
+    },
+    "CDB_P_CD_USG": {
+      "label": "신용카드이용정보", "structure": "선분형", "mock_file": "P_CD_USG.csv",
+      "desc": "2개 기관 이상의 신용카드를 보유한 개인의 한도 및 이용실적",
+      "relevance": "★★ 시나리오의 '최근 카드 사용 변동으로 상환여력 불확실'이 판정되는 바로 그 테이블.",
+      "columns": {
+        "YM": {"label": "기준년월"}, "JOIN_SN": {"label": "차주일련번호"},
+        "JOIN_SN_TYP": {"label": "차주구분코드"}, "SCTR_CD": {"label": "업권코드", "codebook": "#31"},
+        "COM_SN": {"label": "기관일련번호"},
+        "CD_USG_LMT": {"label": "신용판매한도금액", "unit": "천원"},
+        "CD_CA_LMT": {"label": "현금서비스한도금액", "unit": "천원"},
+        "CD_USG_AMT": {"label": "신용판매이용금액", "unit": "천원"},
+        "CD_CA_AMT": {"label": "현금서비스이용금액", "unit": "천원"}
+      },
+      "caveats": [
+        "★ 가명처리 CAP: 한도 3천만원/월, 이용실적 1천만원/월 상한",
+        "★ 1개 기관의 신용카드만 보유하면 이용실적정보가 집중되지 않음 — 결손 발생",
+        "한 차주에 복수 이력 존재 가능 (계좌단위 집중)"
+      ],
+      "product_implication": "김동행 사장님의 2023.11 카드사용 900만원 급증은 이 테이블의 CD_USG_AMT 증가로 나타난다. 그러나 이 테이블에는 '사유'가 없다 — 설비투자인지 소비인지 구분할 필드가 존재하지 않는다. 인터뷰가 메워야 하는 결손이 스키마 수준에서 확인된다."
+    },
+    "CDB_P_CD_OPN": {
+      "label": "신용카드개설정보", "structure": "선분형", "mock_file": "P_CD_OPN.csv",
+      "relevance": "카드 개설 이력 — 신용거래 기간 산정의 보조 지표"
+    },
+    "CDB_P_GRNT": {
+      "label": "채무보증정보", "structure": "선분형", "mock_file": "P_GRNT.csv",
+      "relevance": "지역신용보증재단 보증 여부. sme_finance_stats의 보증 이용 통계와 연결"
+    },
+    "CDB_A_PUB": {
+      "label": "연체정보(공공정보)", "structure": "선분형", "mock_file": "A_PUB.csv",
+      "relevance": "세금 체납 등 공공정보 기반 연체"
+    }
+  },
+
+  "industry_mapping": {
+    "note": "세 데이터셋이 모두 한국표준산업분류(10차)를 쓴다. 다만 자릿수가 달라 정합에 제약이 있다.",
+    "sources": {
+      "CDB_A_DESC.BIZ_TYP_CD": {"digits": 4, "example": "5619"},
+      "상가(상권)정보.표준산업분류코드": {"digits": "5 (I 접두)", "example": "I56191"},
+      "KREI 외식업체 경영실태조사 A3": {"digits": "자체 코드 1~18", "example": "8 = 제과점업"}
+    },
+    "cohort_alignment": [
+      {"our_cohort": "커피 전문점", "krei_a3": 17, "ksic5": "I56221", "credb_biz_typ_cd": "5622",
+       "issue": "CreDB 4자리로는 커피전문점(56221)과 기타 비알코올(56229)을 구분 못함"},
+      {"our_cohort": "제과점업", "krei_a3": 8, "ksic5": "I56191", "credb_biz_typ_cd": "5619",
+       "issue": "★ CreDB 4자리 5619는 제과점(56191)·피자햄버거(56192)·치킨(56193)·김밥(56194)·간이포장(56199)을 모두 포함. 제과점만 분리 불가."}
+    ],
+    "recommendation": "CreDB 쪽 코호트는 '비알코올 음료점업(5622)'으로 잡는 것이 손실이 가장 적다. 제과점은 5619 안에서 분리할 수 없으므로, 카페·베이커리 통합 코호트를 CreDB에서 재현하려면 5622 + 5619 전체를 쓰되 5619의 이질성을 명시해야 한다. 비용구조 벤치마크(KREI)와 밀도(상가정보)는 5자리 정밀도를 유지하고, CreDB 연동 지표만 4자리로 낮춰 쓰는 것이 정확하다."
+  },
+
+  "product_mapping": {
+    "note": "목업 CB 패널의 각 항목이 실제로 어떤 테이블에서 나오는가",
+    "items": [
+      {"ui": "CB 점수 / 위험등급", "source": "CB사 산출물 — CreDB에는 점수 자체가 없음",
+       "gap": "★ CreDB는 원천 신용정보이지 점수가 아니다. 점수는 NICE/KCB가 별도 산출한다. 우리는 원천 정보로 자체 지표를 만들거나, 점수는 시뮬레이션해야 한다."},
+      {"ui": "예상 연체가능성", "source": "CDB_A_DLQ 이력으로 자체 산출 가능"},
+      {"ui": "신용거래 기간", "source": "CDB_P_LN.LN_DT / CDB_P_CD_OPN 최초 개설월"},
+      {"ui": "최근 카드 사용 변동", "source": "CDB_P_CD_USG.CD_USG_AMT 시계열"},
+      {"ui": "상환여력", "source": "CDB_P_LN.RPY_AMT (연간원리금상환금액) + CDB_C_LN.LN_AMT"},
+      {"ui": "업종 벤치마크", "source": "CDB_A_DESC.BIZ_TYP_CD → industry_cost_benchmark 조인"}
+    ]
+  },
+
+  "key_finding": "CDB_P_CD_USG에는 카드 이용금액은 있으나 '사유'를 담는 필드가 없다. 시나리오에서 AI가 '오븐 교체'를 인터뷰로 알아낸 것은 우연이 아니라, CB 스키마에 그 정보가 원천적으로 존재하지 않기 때문이다. 결손 진단의 정당성이 데이터 명세 수준에서 확인된다."
+}

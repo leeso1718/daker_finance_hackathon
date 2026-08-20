@@ -1,0 +1,342 @@
+{
+  "dataset_id": "market_density",
+  "version": "1.0.0",
+  "purpose": "행정동별 동종업종 경쟁 밀도. KREI 벤치마크가 비용 구조라면 이건 경쟁 환경.",
+  "source": {
+    "publisher": "소상공인시장진흥공단",
+    "statistic_name": "상가(상권)정보",
+    "reference": "2026-06-30 기준",
+    "url": "https://www.data.go.kr/data/15083033/fileData.do",
+    "license": "이용허락범위 제한 없음",
+    "update_cycle": "분기",
+    "login_required": false,
+    "total_rows_nationwide": 2772484
+  },
+  "industry_mapping": {
+    "I56221": {
+      "name": "커피 전문점",
+      "krei_a3": 17
+    },
+    "I56191": {
+      "name": "제과점업",
+      "krei_a3": 8
+    },
+    "I56229": {
+      "name": "기타 비알코올 음료점업",
+      "krei_a3": 18
+    }
+  },
+  "cohort_codes": [
+    "I56221",
+    "I56191"
+  ],
+  "limitation": "매출액 정보 없음. 점포 위치·업종만 수록. 매출·계절성 검증에는 사용 불가.",
+  "totals": {
+    "cafe_bakery_nationwide": 136757,
+    "coffee_shop": 107754,
+    "bakery": 29003,
+    "dong_count": 3420,
+    "sigungu_count": 256
+  },
+  "dong_distribution": {
+    "p10": 3.0,
+    "p25": 10.0,
+    "p50": 28.0,
+    "p75": 54.0,
+    "p90": 90.0
+  },
+  "top_sigungu": [
+    {
+      "시도명": "서울특별시",
+      "시군구명": "강남구",
+      "cafe_bakery_count": 2378,
+      "density_rank_nationwide_pct": 0.0
+    },
+    {
+      "시도명": "제주특별자치도",
+      "시군구명": "제주시",
+      "cafe_bakery_count": 2309,
+      "density_rank_nationwide_pct": 0.4
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "마포구",
+      "cafe_bakery_count": 2165,
+      "density_rank_nationwide_pct": 0.8
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "송파구",
+      "cafe_bakery_count": 1586,
+      "density_rank_nationwide_pct": 1.2
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "서초구",
+      "cafe_bakery_count": 1479,
+      "density_rank_nationwide_pct": 1.6
+    },
+    {
+      "시도명": "경기도",
+      "시군구명": "평택시",
+      "cafe_bakery_count": 1462,
+      "density_rank_nationwide_pct": 2.0
+    },
+    {
+      "시도명": "경기도",
+      "시군구명": "남양주시",
+      "cafe_bakery_count": 1431,
+      "density_rank_nationwide_pct": 2.3
+    },
+    {
+      "시도명": "대전광역시",
+      "시군구명": "서구",
+      "cafe_bakery_count": 1428,
+      "density_rank_nationwide_pct": 2.7
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "영등포구",
+      "cafe_bakery_count": 1363,
+      "density_rank_nationwide_pct": 3.1
+    },
+    {
+      "시도명": "경기도",
+      "시군구명": "성남시 분당구",
+      "cafe_bakery_count": 1360,
+      "density_rank_nationwide_pct": 3.5
+    },
+    {
+      "시도명": "경상남도",
+      "시군구명": "김해시",
+      "cafe_bakery_count": 1348,
+      "density_rank_nationwide_pct": 3.9
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "강서구",
+      "cafe_bakery_count": 1344,
+      "density_rank_nationwide_pct": 4.3
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "종로구",
+      "cafe_bakery_count": 1285,
+      "density_rank_nationwide_pct": 4.7
+    },
+    {
+      "시도명": "대전광역시",
+      "시군구명": "유성구",
+      "cafe_bakery_count": 1271,
+      "density_rank_nationwide_pct": 5.1
+    },
+    {
+      "시도명": "경기도",
+      "시군구명": "파주시",
+      "cafe_bakery_count": 1265,
+      "density_rank_nationwide_pct": 5.5
+    }
+  ],
+  "top_dong": [
+    {
+      "시도명": "서울특별시",
+      "시군구명": "마포구",
+      "행정동명": "서교동",
+      "cafe_bakery_count": 584,
+      "bakery": 96,
+      "coffee_shop": 488,
+      "density_rank_nationwide_pct": 0.0,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "강남구",
+      "행정동명": "역삼1동",
+      "cafe_bakery_count": 490,
+      "bakery": 62,
+      "coffee_shop": 428,
+      "density_rank_nationwide_pct": 0.0,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "경상남도",
+      "시군구명": "양산시",
+      "행정동명": "물금읍",
+      "cafe_bakery_count": 357,
+      "bakery": 90,
+      "coffee_shop": 267,
+      "density_rank_nationwide_pct": 0.1,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "종로구",
+      "행정동명": "종로1.2.3.4가동",
+      "cafe_bakery_count": 356,
+      "bakery": 51,
+      "coffee_shop": 305,
+      "density_rank_nationwide_pct": 0.1,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "영등포구",
+      "행정동명": "여의동",
+      "cafe_bakery_count": 356,
+      "bakery": 60,
+      "coffee_shop": 296,
+      "density_rank_nationwide_pct": 0.1,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "금천구",
+      "행정동명": "가산동",
+      "cafe_bakery_count": 330,
+      "bakery": 40,
+      "coffee_shop": 290,
+      "density_rank_nationwide_pct": 0.1,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "울산광역시",
+      "시군구명": "남구",
+      "행정동명": "삼산동",
+      "cafe_bakery_count": 305,
+      "bakery": 59,
+      "coffee_shop": 246,
+      "density_rank_nationwide_pct": 0.2,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "강서구",
+      "행정동명": "가양1동",
+      "cafe_bakery_count": 299,
+      "bakery": 54,
+      "coffee_shop": 245,
+      "density_rank_nationwide_pct": 0.2,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "마포구",
+      "행정동명": "연남동",
+      "cafe_bakery_count": 280,
+      "bakery": 89,
+      "coffee_shop": 191,
+      "density_rank_nationwide_pct": 0.2,
+      "density_rank_in_sigungu_pct": 6.2
+    },
+    {
+      "시도명": "대구광역시",
+      "시군구명": "중구",
+      "행정동명": "성내1동",
+      "cafe_bakery_count": 269,
+      "bakery": 50,
+      "coffee_shop": 219,
+      "density_rank_nationwide_pct": 0.3,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "중구",
+      "행정동명": "명동",
+      "cafe_bakery_count": 259,
+      "bakery": 32,
+      "coffee_shop": 227,
+      "density_rank_nationwide_pct": 0.3,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "인천광역시",
+      "시군구명": "남동구",
+      "행정동명": "구월3동",
+      "cafe_bakery_count": 254,
+      "bakery": 42,
+      "coffee_shop": 212,
+      "density_rank_nationwide_pct": 0.3,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "경기도",
+      "시군구명": "수원시 팔달구",
+      "행정동명": "행궁동",
+      "cafe_bakery_count": 252,
+      "bakery": 54,
+      "coffee_shop": 198,
+      "density_rank_nationwide_pct": 0.4,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "제주특별자치도",
+      "시군구명": "제주시",
+      "행정동명": "애월읍",
+      "cafe_bakery_count": 250,
+      "bakery": 49,
+      "coffee_shop": 201,
+      "density_rank_nationwide_pct": 0.4,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "서울특별시",
+      "시군구명": "용산구",
+      "행정동명": "한강로동",
+      "cafe_bakery_count": 250,
+      "bakery": 59,
+      "coffee_shop": 191,
+      "density_rank_nationwide_pct": 0.4,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "부산광역시",
+      "시군구명": "부산진구",
+      "행정동명": "전포1동",
+      "cafe_bakery_count": 232,
+      "bakery": 68,
+      "coffee_shop": 164,
+      "density_rank_nationwide_pct": 0.4,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "제주특별자치도",
+      "시군구명": "제주시",
+      "행정동명": "노형동",
+      "cafe_bakery_count": 229,
+      "bakery": 72,
+      "coffee_shop": 157,
+      "density_rank_nationwide_pct": 0.5,
+      "density_rank_in_sigungu_pct": 3.8
+    },
+    {
+      "시도명": "전북특별자치도",
+      "시군구명": "전주시 완산구",
+      "행정동명": "효자5동",
+      "cafe_bakery_count": 225,
+      "bakery": 53,
+      "coffee_shop": 172,
+      "density_rank_nationwide_pct": 0.5,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "경기도",
+      "시군구명": "화성시 동탄구",
+      "행정동명": "동탄1동",
+      "cafe_bakery_count": 222,
+      "bakery": 55,
+      "coffee_shop": 167,
+      "density_rank_nationwide_pct": 0.5,
+      "density_rank_in_sigungu_pct": 0.0
+    },
+    {
+      "시도명": "경상북도",
+      "시군구명": "포항시 북구",
+      "행정동명": "장량동",
+      "cafe_bakery_count": 221,
+      "bakery": 48,
+      "coffee_shop": 173,
+      "density_rank_nationwide_pct": 0.6,
+      "density_rank_in_sigungu_pct": 0.0
+    }
+  ]
+}

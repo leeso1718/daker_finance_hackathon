@@ -1,0 +1,58 @@
+{
+  "dataset_id": "altcredit_evidence",
+  "version": "0.1.0",
+  "status": "ready",
+  "purpose": "'인터뷰로 수집한 비금융 정보가 신용평가에 실제로 쓸모 있다'는 전제를 문헌으로 뒷받침한다. 이 전제가 없으면 서비스 설계 전체가 가정 위에 선다.",
+  "evidence": [
+    {
+      "id": "KIF2025_ALTDATA",
+      "title": "대안 데이터를 활용한 신용 평가: 빅데이터와 머신러닝 활용 연구",
+      "publisher": "한국금융연구원(KIF)",
+      "year": 2025,
+      "published_date": "2025-01-16",
+      "url": "https://www.kif.re.kr/kif4/publication/viewer?mid=22&vid=0&cno=343854&fcd=2025000182SO&ft=0",
+      "kdi_mirror": "https://eiec.kdi.re.kr/policy/domesticView.do?ac=0000191491",
+      "sample": {"n": 3311744, "source": "카카오뱅크 대출신청자", "period": "2020-05 ~ 2020-10"},
+      "method": "XGBoost",
+      "results": {
+        "alt_model_auc": 0.87,
+        "cb_benchmark_auc": [0.84, 0.82],
+        "auc_gain_pp": [3, 5]
+      },
+      "key_claim": "대안 데이터 기반 모형이 국내 주요 CB사 표준신용점수 대비 예측력 우위. 특히 금융소외계층·비급여소득자·신용이력 부족 청년층에서 개선 폭이 큼.",
+      "why_it_matters": "CB 점수만으로 판단할 때 놓치는 신호가 실재함을 수치로 보여준다. 우리 서비스의 '결손 진단' 개념의 근거."
+    },
+    {
+      "id": "KIM2023_NONFIN",
+      "title": "비금융 대안정보의 신용리스크 예측에 미치는 효과: 미시데이터 기반의 실증분석과 이의 시사점",
+      "authors": ["김영일", "조만", "박수진", "신승도"],
+      "journal": "금융정보연구",
+      "year": 2023,
+      "volume": "12(2)",
+      "pages": "1-30",
+      "url": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002977226",
+      "alt_data_types": ["통신정보", "유통정보", "휴대폰 소액결제정보"],
+      "design": "기존 CB 신용평점에 대안정보 신용평점을 추가하여 예측력 증분 측정. 신용정보부족자(thin-filer) / 보유자(thick-filer) 분리 분석.",
+      "results": {"prediction_improvement": "유의미한 수준의 예측력·변별력 향상", "stronger_for": "thin-filer"},
+      "key_claim": "대안정보의 증분 예측력은 씬파일러 집단에서 더 크다. 대학생·가정주부·자영업자 중 신용이력 부족 계층의 금융포용 확대 효과.",
+      "why_it_matters": "김동행 사장님처럼 '신용거래 기간이 짧은' 차주가 바로 이 집단. 대안정보의 효과가 가장 큰 지점이 우리 타깃과 일치한다."
+    },
+    {
+      "id": "MARKET_CONTEXT",
+      "type": "시장 맥락",
+      "claims": [
+        {"claim": "국내 금융거래 고객 약 4,800만명 중 약 1,300만명이 금융거래 이력 부족으로 정확한 신용평가를 받지 못하는 씬파일러로 추정", "confidence": "언론 인용 추정치 — 1차 출처 확인 필요"},
+        {"claim": "금융위원회는 금융권의 대안신용평가(SCB) 도입·운영을 위해 관련 규정 개정 및 인센티브 제도 마련 추진", "confidence": "정책 방향"},
+        {"claim": "신한은행은 개인사업자 대상 대출심사에 자체 스코어와 네이버페이스코어를 결합 적용", "confidence": "업계 사례"}
+      ],
+      "todo": "씬파일러 1,300만명 추정치는 금융위/신용정보원 1차 자료로 교체할 것. 현재는 언론 재인용 단계."
+    }
+  ],
+  "argument_chain": [
+    "1. 소상공인의 자금조달 애로는 구조적이다 → sme_finance_stats (자금운용 어려움 80.6%, 업력 3년 이하 자금조달 애로 41.0%)",
+    "2. 거절의 비용은 실재한다 → 제2금융권 이동 47.0%, 자금확보 포기 14.9% (음식숙박업)",
+    "3. CB 점수만으로는 놓치는 신호가 있다 → KIF2025_ALTDATA (AUC 87% vs 84/82%)",
+    "4. 그 효과는 씬파일러에서 가장 크다 → KIM2023_NONFIN",
+    "5. 따라서 결손 항목을 인터뷰로 메우는 접근이 정당화된다 → 본 서비스"
+  ]
+}

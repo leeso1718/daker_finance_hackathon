@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "case.schema.json",
+  "title": "사업자 케이스",
+  "description": "인터뷰 전/중/후 상태를 담는 레코드. 검증된 값과 구두 진술을 분리 저장한다.",
+  "type": "object",
+  "required": ["case_id", "schema_version", "profile", "cb_snapshot", "hypotheses", "financials", "benchmark", "goals", "verdict"],
+  "properties": {
+    "case_id": {"type": "string"},
+    "schema_version": {"type": "string"},
+    "profile": {
+      "type": "object",
+      "required": ["industry_codes", "cohort", "business_tenure_months"],
+      "properties": {
+        "name": {"type": "string"},
+        "age": {"type": "integer"},
+        "type": {"type": "string"},
+        "location": {"type": "string"},
+        "industry_label": {"type": "string"},
+        "industry_codes": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 18},
+          "description": "KREI 외식업체 경영실태조사 A3 코드"},
+        "cohort": {"type": "string"},
+        "cohort_n": {"type": "integer"},
+        "business_tenure_months": {"type": "integer"}
+      }
+    },
+    "cb_snapshot": {
+      "type": "object",
+      "properties": {
+        "score": {"type": "integer"},
+        "score_percentile": {"type": "number"},
+        "score_change_12m": {"type": "integer"},
+        "expected_delinquency_pct": {"type": "number"},
+        "risk_grade": {"type": "string"},
+        "review_note": {"type": "string"},
+        "population_context": {"type": "object"}
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "observation", "hypothesis", "status"],
+        "properties": {
+          "id": {"type": "integer"},
+          "observation": {"type": "string", "description": "데이터가 보여주는 것"},
+          "hypothesis": {"type": "string"},
+          "status": {"enum": ["resolved", "unresolved", "contradicted"]},
+          "evidence": {"type": "array", "items": {"type": "string"}},
+          "reclassified_as": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "financials": {
+      "type": "object",
+      "description": "모든 항목은 verified 플래그를 갖는다. 미확인 항목에 추정값을 넣지 않는다.",
+      "properties": {
+        "annual_revenue_10k_krw": {"type": "number"},
+        "revenue_source": {"type": "string"},
+        "seasonality": {
+          "type": "object",
+          "properties": {
+            "peak_months": {"type": "array", "items": {"type": "integer"}},
+            "trough_months": {"type": "array", "items": {"type": "integer"}},
+            "volatility_ratio": {"type": "number"},
+            "verified": {"type": "boolean"},
+            "method": {"type": "string"}
+          }
+        },
+        "rent": {"type": "object", "required": ["verified"]},
+        "labor": {"type": "object", "required": ["verified"],
+          "description": "구간 진술만 있으면 monthly_range_10k_krw 사용, verified=false"},
+        "tax": {"type": "object", "required": ["verified"],
+          "properties": {"value": {"type": ["number", "null"]}, "verified": {"type": "boolean"}, "reason": {"type": "string"}}}
+      }
+    },
+    "benchmark": {"type": "object", "description": "benchmark_lookup.schema.json 결과들의 모음"},
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "goal", "target", "maps_to_hypothesis"],
+        "properties": {
+          "id": {"type": "integer"},
+          "goal": {"type": "string"},
+          "target": {"type": "string"},
+          "target_value_pct": {"type": "number"},
+          "target_basis": {"type": "string", "description": "목표값의 통계적 근거. 임의값 금지."},
+          "maps_to_hypothesis": {"type": "integer", "description": "미해소 항목과 1:1 대응"},
+          "evidence": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["decision"],
+      "properties": {
+        "requested_10k_krw": {"type": "number"},
+        "decision": {"enum": ["대출중개 추천하기", "추가 관찰 요청", "조건부 추천"]},
+        "conditional_alternative_10k_krw": {"type": "number"},
+        "reassessment_months": {"type": "integer"},
+        "reassessment_basis": {"type": "object"}
+      }
+    }
+  }
+}
